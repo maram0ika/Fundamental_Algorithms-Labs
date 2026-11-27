@@ -1,3 +1,11 @@
+//в функции парсировки посоздавать динамические массивы для имени фамилии и группы
+//сейчас это все улетает в трубу тк из-за strtok привязано к одной области памяти которую надо бы освободить
+// -> дописать функцию free тк сейчас она ток для оценлк
+//
+
+
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -5,7 +13,7 @@
 
 typedef struct Student {
     unsigned int id;
-    char *name;
+    char *name;ффяя 
     char *surname;
     char *group;
     unsigned char *exam_grade; 
@@ -33,7 +41,7 @@ typedef enum ParseUnsignedIntStatus{
 } ParseUnsignedIntStatus;
 
 ReadLineStatus read_line(FILE *file, char **line);
-ParseStudentStatus parse_student(const char *line, Student *result);
+ParseStudentStatus parse_student(char *line, Student *result);
 ParseUnsignedIntStatus parse_unsigned_int(const char *num, unsigned int *result);
 
 
@@ -190,7 +198,7 @@ void free_students(Student *students, size_t count) {
 }
 
 
-ParseStudentStatus parse_student(const char *line, Student *result) {
+ParseStudentStatus parse_student(char *line, Student *result) {
 
     if (line == NULL || result == NULL) {
         return PARSE_STUDENT_NULL;

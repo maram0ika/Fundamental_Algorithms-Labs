@@ -762,6 +762,9 @@ ParseIntStatus parse_int(const char *num, int *result) {
         return PARSE_INT_NULL;
     }
 
+    if (strlen(num) > 10) {
+        return PARSE_INT_INVALID_VALUE;
+    }
     char *end;
     long long_result = strtol(num, &end, 10);
     if (end == num || *end != '\0') {

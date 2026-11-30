@@ -1,23 +1,22 @@
-//в функции парсировки посоздавать динамические массивы для имени фамилии и группы
-//сейчас это все улетает в трубу тк из-за strtok привязано к одной области памяти которую надо бы освободить
-// -> дописать функцию free тк сейчас она ток для оценлк
-//
-
-
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <boolean.h>
 
 typedef struct Student {
     unsigned int id;
-    char *name;ффяя 
+    char *name; 
     char *surname;
     char *group;
     unsigned char *exam_grade; 
 } Student;
+
+typedef enum BinSearchStatus {
+    BIN_SEARCH_OK,
+    BIN_SEARCH_NON,
+    BIN_SEARCH_NULL
+} BinSearchStatus;
 
 typedef enum ReadLineStatus{
     READ_LINE_OK,
@@ -241,7 +240,12 @@ ParseStudentStatus parse_student(char *line, Student *result) {
     if (name_size < 1)  {
          return PARSE_STUDENT_INVALID_VALUE;
     }
-    student1.name = student_buffer[1];
+
+    student1.name = malloc(sizeof(*student1.name) * (name_size + ));
+    for (int i = 0; i < name_size; i ++) {
+        student1.name[i] = student_buffer[1][i];
+    }
+    student1.name[size_name] = '\0';
 
 
     for (int p = 0; student_buffer[2][p] != '\0'; p ++) {
@@ -253,22 +257,16 @@ ParseStudentStatus parse_student(char *line, Student *result) {
     if (surname_size < 1)  {
         return PARSE_STUDENT_INVALID_VALUE;
     }
-    student1.surname = student_buffer[2];
+
+    student1.surname = malloc(sizeof(*student1.surname) * (surname_size + ));
+    for (int i = 0; i < name_sursize; i ++) {
+        student1.surname[i] = student_buffer[2][i];
+    }
+    student1.surname[size_surname] = '\0';
 
 
     //group - > M8O-***БВ-25
-    if (strlen(student_buffer[3]) != 12 || 
-    student_buffer[3][0] != 'М' || 
-    student_buffer[3][1] != '8' ||  
-    student_buffer[3][2] != 'О' || 
-    student_buffer[3][3] != '-' || 
-    (student_buffer[3][4] != '2') || 
-    (student_buffer[3][5] != '0' && student_buffer[3][4] != '1') || 
-    (student_buffer[3][6] < '0' || student_buffer[3][4] > '9') ||
-    student_buffer[3][8] != 'В' || 
-    student_buffer[3][9] != '-' || 
-    student_buffer[3][10] != '2' || 
-    student_buffer[3][11] != '5') {
+    if (strlenstudent_buffer[3] == 0) {
         return PARSE_STUDENT_INVALID_VALUE;
     }
     student1.group = student_buffer[3];
@@ -319,4 +317,203 @@ void free_students(Student *students, size_t count) {
     }
 
     free(students);
+}
+
+
+int id_comparator(const void *x, const void *y) {
+    
+    const Student *a = x;
+    const Student *b = y;
+
+    if (a->id > b->id) {
+        return 1;
+    } else if (a->id < b->id) {
+        return -1;
+    }
+
+    return 0;
+    
+}
+
+int surname_comparator(const void *x, const void *y) {
+    
+    const Student *a = x;
+    const Student *b = y;
+
+    int status =  strcmp(a->name, b->name);
+
+    if (status > 0) {
+        return 1;
+    } else if (status < 0) {
+        return -1;
+    }
+
+    return 0;
+    
+}
+
+int surname_comparator(const void *x, const void *y) {
+    
+    const Student *a = x;
+    const Student *b = y;
+
+    int status =  strcmp(a->surname, b->surname);
+
+    if (status > 0) {
+        return 1;
+    } else if (status < 0) {
+        return -1;
+    }
+
+    return 0;
+    
+}
+
+int surname_comparator(const void *x, const void *y) {
+    
+    const Student *a = x;
+    const Student *b = y;
+
+    int status =  strcmp(a->group, b->group);
+
+    if (status > 0) {
+        return 1;
+    } else if (status < 0) {
+        return -1;
+    }
+
+    return 0;
+    
+}
+
+
+BinSearchStatus bin_search_id(const Student *students_arr, const int id_item, const size_t len_students_arr, int *result) {
+        //id item в майне проверии через парсировку так что пофиг
+        if (students_arr == NULL || result == NULL) {
+            return  BIN_SEARCH_NULL;
+        }
+
+        if (len_memory_cell_arr == 0) {
+            return BIN_SEARCH_NON;
+        }
+
+        int low = 0;
+        int high = len_students_arr - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            int guess = students_arr[mid].id;
+
+            if (guess == item) {
+                *result = mid;
+                return  BIN_SEARCH_OK;
+            }
+
+            if (guess > item) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return BIN_SEARCH_NON;
+}
+
+BinSearchStatus bin_search_name(const Student *students_arr, const char *name_item, const size_t len_students_arr, int *result) {
+
+        if (students_arr == NULL || result == NULL || name_item == NULL) {
+            return  BIN_SEARCH_NULL;
+        }
+
+        if (len_students_arr == 0) {
+            return BIN_SEARCH_NON;
+        }
+
+        int low = 0;
+        int high = len_students_arr - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            Student guess = students_arr[mid];
+            int cmp = strcmp(guess.name, name_item);
+
+            if (cmp == 0) {
+                *result = mid;
+                return  BIN_SEARCH_OK;
+            }
+
+            if (cmp > 0) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return BIN_SEARCH_NON;
+}
+
+BinSearchStatus bin_search_surname(const Student *students_arr, const char *surname_item, const size_t len_students_arr, int *result) {
+
+        if (students_arr == NULL || result == NULL || surname_item == NULL) {
+            return  BIN_SEARCH_NULL;
+        }
+
+        if (len_students_arr == 0) {
+            return BIN_SEARCH_NON;
+        }
+
+        int low = 0;
+        int high = len_students_arr - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            Student guess = students_arr[mid];
+            int cmp = strcmp(guess.surname, surname_item);
+
+            if (cmp == 0) {
+                *result = mid;
+                return  BIN_SEARCH_OK;
+            }
+
+            if (cmp > 0) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return BIN_SEARCH_NON;
+}
+
+BinSearchStatus bin_search_group(const Student *students_arr, const char *group_item, const size_t len_students_arr, int *result) {
+
+        if (students_arr == NULL || result == NULL || group_item == NULL) {
+            return  BIN_SEARCH_NULL;
+        }
+
+        if (len_students_arr == 0) {
+            return BIN_SEARCH_NON;
+        }
+
+        int low = 0;
+        int high = len_students_arr - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            Student guess = students_arr[mid];
+            int cmp = strcmp(guess.group, group_item);
+
+            if (cmp == 0) {
+                *result = mid;
+                return  BIN_SEARCH_OK;
+            }
+
+            if (cmp > 0) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        return BIN_SEARCH_NON;
 }

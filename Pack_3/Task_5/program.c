@@ -7,6 +7,9 @@
 // и все равно сражается и не сдается!!!
 //это реально мотивирует да
 
+//МЕГА КОСО
+//Я ЭТУ ЛАБУ УЖЕ НЕНАВИЖУ
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,7 +60,7 @@ ParseUnsignedIntStatus parse_unsigned_int(const char *num, unsigned int *result)
 BinSearchStatus bin_search_group(const Student *students_arr, const char *group_item, size_t len_students_arr, int *result);
 BinSearchStatus bin_search_name(const Student *students_arr, const char *name_item, size_t len_students_arr, int *result);
 BinSearchStatus bin_search_surname(const Student *students_arr, const char *surname_item, size_t len_students_arr, int *result);
-BinSearchStatus bin_search_id(const Student *students_arr, const int id_item, const size_t len_students_arr, int *result);
+BinSearchStatus bin_search_id(const Student *students_arr, const unsigned int id_item, const size_t len_students_arr, int *result);
 
 int surname_comparator(const void *x, const void *y);
 int name_comparator(const void *x, const void *y);
@@ -68,6 +71,7 @@ int group_comparator(const void *x, const void *y);
 void free_students(Student *students, size_t count);
 
 int main(int argc, char *argv[]){
+
     if(argc != 3) {
         printf("REFUSED - Invalid counts of args!\n");
         return 1;
@@ -134,6 +138,7 @@ int main(int argc, char *argv[]){
                 break;
             case PARSE_STUDENT_NULL:
             case PARSE_STUDENT_INVALID_VALUE:
+            case PARSE_STUDENT_MEMORY_ERROR:
                 fclose(input_file);
                 free(file_line);
                 free_students(students, size_students);
@@ -172,7 +177,6 @@ int main(int argc, char *argv[]){
 
     } while (file_line_status == READ_LINE_OK);
 
-    fclose(input_file);
 
     //сейчас 4:22 смотрю мэда. он проходит бласфемуз и сосет
 
@@ -213,7 +217,7 @@ int main(int argc, char *argv[]){
             return 1;
         }
 
-        if (point > 5 || point < 0) {
+        if (point > 5) {
             fclose(input_file);
             free(point_buffer);
             free_students(students, size_students);
@@ -274,8 +278,8 @@ int main(int argc, char *argv[]){
 
             printf("Enter a value:\n");
             char *value1_buffer = NULL;            
-            ReadLineStatus value1_buffer_status = read_line(stdin, &point1_buffer);
-            if (point1_buffer_status != READ_LINE_OK) {
+            ReadLineStatus value1_buffer_status = read_line(stdin, &value1_buffer);
+            if (value1_buffer_status != READ_LINE_OK) {
                 fclose(input_file);
                 free(point1_buffer);
                 free_students(students, size_students);
@@ -288,12 +292,11 @@ int main(int argc, char *argv[]){
 
             if (point1 == 1) {
 
-                int value1;
+                unsigned int value1;
             
                 ParseUnsignedIntStatus value1_status = parse_unsigned_int(value1_buffer, &value1);
                 if (value1_status != PARSE_UNSIGNED_INT_OK) {
                     fclose(input_file);
-                    free(value1_buffer);
                     free_students(students, size_students);
                     free(value1_buffer);
                     free(point1_buffer);
@@ -317,9 +320,9 @@ int main(int argc, char *argv[]){
 
                  printf("\ngardes - ");
                 for (int j = 0; j < 5; j ++) {
-                    printf("%u, ", students[value1_result].exam_grade[j]);
+                    printf("%u ", students[value1_result].exam_grade[j]);
                 }
-                printf("\n");
+                printf("\n\n\n");
 
                 break;
 
@@ -327,7 +330,7 @@ int main(int argc, char *argv[]){
 
             if (point1 == 2) {
 
-                qsort(students, size_students, sizeof(*students), id_comparator);
+                qsort(students, size_students, sizeof(*students), surname_comparator);
                 BinSearchStatus bin_search_surname_status = bin_search_surname(students, value1_buffer, size_students, &value1_result);
                 if (bin_search_surname_status != BIN_SEARCH_OK) {
                     printf("NONONON\n");
@@ -343,16 +346,16 @@ int main(int argc, char *argv[]){
 
                 printf("\ngardes - ");
                 for (int j = 0; j < 5; j ++) {
-                    printf("%u, ", students[value1_result].exam_grade[j]);
+                    printf("%u ", students[value1_result].exam_grade[j]);
                 }
-                printf("\n");
+                printf("\n\n\n");
                 break;
 
             }
 
             if (point1 == 3) {
 
-                qsort(students, size_students, sizeof(*students), id_comparator);
+                qsort(students, size_students, sizeof(*students), name_comparator);
                 BinSearchStatus bin_search_name_status = bin_search_name(students, value1_buffer, size_students, &value1_result);
                 if (bin_search_name_status != BIN_SEARCH_OK) {
                     printf("NONONON\n");
@@ -377,7 +380,7 @@ int main(int argc, char *argv[]){
 
             if (point1 == 4) {
 
-                qsort(students, size_students, sizeof(*students), id_comparator);
+                qsort(students, size_students, sizeof(*students), group_comparator);
                 BinSearchStatus bin_search_group_status = bin_search_group(students, value1_buffer, size_students, &value1_result);
                 if (bin_search_group_status != BIN_SEARCH_OK) {
                     printf("NONONON\n");
@@ -403,7 +406,7 @@ int main(int argc, char *argv[]){
             break;
 
 
-            case 2:
+        case 2:
                 printf("\n========== SORT STUDENTS ==========\n\n");
                 printf("1. Sort by ID\n");
                 printf("2. Sort by surname\n");
@@ -419,6 +422,7 @@ int main(int argc, char *argv[]){
                     free(point2_buffer);
                     free_students(students, size_students);
                     printf("REFUSED - AAAAAAAAA ERROR\n"); 
+                    return 1;
                 }
 
                 ParseUnsignedIntStatus point2_status = parse_unsigned_int(point2_buffer, &point2);
@@ -426,41 +430,21 @@ int main(int argc, char *argv[]){
                     free(point2_buffer);
                     free_students(students, size_students);
                     printf("REFUSED - AAAAAAAAA ERROR\n"); 
+                    return 1;
                 }
 
-                if (point2 > 4 || point2 < 0) {
-                    free(point2_buffer);
-                    free_students(students, size_students);
-                    printf("REFUSED - AAAAAAAAA ERROR\n"); 
-                }
-
-                if (point2 == 0) {
-                    break;
-                }
-
-                printf("Enter a value:\n");
-                char *value2_buffer = NULL;            
-                ReadLineStatus value2_buffer_status = read_line(stdin, &point2_buffer);
-                if (point2_buffer_status != READ_LINE_OK) {
+                if (point2 > 4) {
                     free(point2_buffer);
                     free_students(students, size_students);
                     printf("REFUSED - AAAAAAAAA ERROR\n"); 
                     return 1;
                 }
 
-                if (point1 == 1) {
+                if (point2 == 0) {
+                    break;
+                }
 
-                    int value2;
-                
-                    ParseUnsignedIntStatus value2_status = parse_unsigned_int(value1_buffer, &value2);
-                    if (value2_status != PARSE_UNSIGNED_INT_OK) {
-                        free(value2_buffer);
-                        free_students(students, size_students);
-                        free(value2_buffer);
-                        free(point2_buffer);
-                        printf("REFUSED - AAAAAAAAA ERROR\n"); 
-                        return 1;
-                    }
+                if (point2 == 1) {
 
                     qsort(students, size_students, sizeof(*students), id_comparator);
 
@@ -483,7 +467,7 @@ int main(int argc, char *argv[]){
 
                 }
 
-                if (point1 == 2) {
+                if (point2 == 2) {
 
                     qsort(students, size_students, sizeof(*students), surname_comparator);
 
@@ -496,7 +480,7 @@ int main(int argc, char *argv[]){
 
                         printf("gardes - ");
                         for (int k = 0; k < 5; k ++) {
-                            printf("%u, ", students[k].exam_grade[k]);
+                            printf("%u, ", students[j].exam_grade[k]);
                         }
                         printf("\n");
                     }
@@ -506,7 +490,7 @@ int main(int argc, char *argv[]){
 
                 }
 
-                if (point1 == 3) {
+                if (point2 == 3) {
 
                     qsort(students, size_students, sizeof(*students), name_comparator);
 
@@ -519,7 +503,7 @@ int main(int argc, char *argv[]){
 
                         printf("gardes - ");
                         for (int k = 0; k < 5; k ++) {
-                            printf("%u, ", students[k].exam_grade[k]);
+                            printf("%u, ", students[j].exam_grade[k]);
                         }
                         printf("\n");
                     }
@@ -528,7 +512,7 @@ int main(int argc, char *argv[]){
                     break;
 
                 }
-                if (point1 == 4) {
+                if (point2 == 4) {
 
                     qsort(students, size_students, sizeof(*students), group_comparator);
 
@@ -541,7 +525,7 @@ int main(int argc, char *argv[]){
 
                         printf("gardes - ");
                         for (int k = 0; k < 5; k ++) {
-                            printf("%u, ", students[k].exam_grade[k]);
+                            printf("%u, ", students[j].exam_grade[k]);
                         }
                         printf("\n");
                     }
@@ -551,23 +535,27 @@ int main(int argc, char *argv[]){
 
                 }
 
-        case 3:
+        case 3: {
 
             FILE *output_file = fopen(argv[2], "w"); //флаг также очищает всю предыдущую инфу. те запись каждый раз в пустой файл
 
             if (output_file == NULL) {
                 printf("Error - output file\n");
+                return 1;
                 
             }
+
+            printf("Id:\n");
 
             unsigned int point3;
             char *point3_buffer = NULL;
             ReadLineStatus point3_buffer_status = read_line(stdin, &point3_buffer);
-            if (point1_buffer_status != READ_LINE_OK) {
+            if (point3_buffer_status != READ_LINE_OK) {
                 fclose(input_file);
-                free(point1_buffer);
+                free(point3_buffer);
                 free_students(students, size_students);
                 printf("REFUSED - AAAAAAAAA ERROR\n"); 
+                fclose(output_file);
                 return 1;
             }
 
@@ -577,82 +565,69 @@ int main(int argc, char *argv[]){
                 free(point3_buffer);
                 free_students(students, size_students);
                 printf("REFUSED - AAAAAAAAA ERROR\n"); 
+                fclose(output_file);
                 return 1;
             }
 
-            unsigned int point3_result;
+            int point3_result;
 
             qsort(students, size_students, sizeof(*students), id_comparator);
             BinSearchStatus bin_search_id_status = bin_search_id(students, point3, size_students, &point3_result);
             if (bin_search_id_status != BIN_SEARCH_OK) {
                 fprintf(output_file, "NONONON\n");
                 free(point3_buffer);
+                fclose(output_file);
                 break;
             }
             fprintf(output_file, "%u %s %s %s", 
-                students[value1_result].id,  
-                    students[value1_result].name,
-                    students[value1_result].surname, 
-                    students[value1_result].group);
+                students[point3_result].id,  
+                    students[point3_result].name,
+                    students[point3_result].surname, 
+                    students[point3_result].group);
 
             int sum = 0;
             for (int j = 0; j < 5; j ++) {
-                sum += students[value1_result].exam_grade[j];
+                sum += students[point3_result].exam_grade[j];
             }
-            fprintf(output_file, "\ngardes - %.2f", sum / 5);
+            fprintf(output_file, "\ngardes - %.2f", (double)sum / 5);
+        
+            fclose(output_file);
             break;
+        }
+        
 
-            }
+        case 4: {
 
-                    case 3:
-
-            FILE *output_file = fopen(argv[2], "w"); //флаг также очищает всю предыдущую инфу. те запись каждый раз в пустой файл
-
+            FILE *output_file = fopen(argv[2], "w"); 
             if (output_file == NULL) {
                 printf("Error - output file\n");
+                return 1;
                 
             }
 
-            unsigned int point3;
-            char *point3_buffer = NULL;
-            ReadLineStatus point3_buffer_status = read_line(stdin, &point3_buffer);
-            if (point1_buffer_status != READ_LINE_OK) {
-                fclose(input_file);
-                free(point1_buffer);
-                free_students(students, size_students);
-                printf("REFUSED - AAAAAAAAA ERROR\n"); 
-                return 1;
-            }
-
-            ParseUnsignedIntStatus point3_status = parse_unsigned_int(point3_buffer, &point3);
-            if (point3_status != PARSE_UNSIGNED_INT_OK) {
-                fclose(input_file);
-                free(point3_buffer);
-                free_students(students, size_students);
-                printf("REFUSED - AAAAAAAAA ERROR\n"); 
-                return 1;
-            }
-
-            unsigned int point3_result;
-
-            qsort(students, size_students, sizeof(*students), id_comparator);
-            BinSearchStatus bin_search_id_status = bin_search_id(students, point3, size_students, &point3_result);
-            if (bin_search_id_status != BIN_SEARCH_OK) {
-                fprintf(output_file, "NONONON\n");
-                free(point3_buffer);
-                break;
-            }
-            fprintf(output_file, "%u %s %s %s", 
-                students[value1_result].id,  
-                    students[value1_result].name,
-                    students[value1_result].surname, 
-                    students[value1_result].group);
-
             int sum = 0;
-            for (int j = 0; j < 5; j ++) {
-                sum += students[value1_result].exam_grade[j];
+
+            for (size_t i = 0; i < size_students; i ++) {
+                for (int j = 0; j < 5; j ++) {
+                    sum += students[i].exam_grade[j];
+                }
             }
-            fprintf(output_file, "\ngardes - %.2f", sum / 5);
+
+            for (size_t i = 0; i < size_students; i ++) {
+
+                int mini_sum = 0;
+
+                for (int j = 0; j < 5; j ++) {
+                    mini_sum += students[i].exam_grade[j];
+                }
+
+                if ((double)mini_sum / 5 > (double)sum / (5 * size_students)) {
+                    fprintf(output_file, "%s %s\n", 
+                        students[i].name,
+                        students[i].surname);
+                }
+            }
+            fclose(output_file);
             break;
 
             }
@@ -660,12 +635,12 @@ int main(int argc, char *argv[]){
 
              
 
+            }
         }
 
     
 
-
-
+    fclose(input_file);
     return 0;
 }
 
@@ -775,7 +750,9 @@ ParseStudentStatus parse_student(char *line, Student *result) {
         name_size ++;
         if (!((student_buffer[1][p] >= 'A' && student_buffer[1][p] <= 'Z') || (student_buffer[1][p] >= 'a' && student_buffer[1][p] <= 'z'))) {
             return  PARSE_STUDENT_INVALID_VALUE;
+        }
     }
+
     if (name_size < 1)  {
          return PARSE_STUDENT_INVALID_VALUE;
     }
@@ -785,6 +762,7 @@ ParseStudentStatus parse_student(char *line, Student *result) {
     if (student1.name == NULL) {
         return PARSE_STUDENT_MEMORY_ERROR;
     }
+
     for (int i = 0; i < name_size; i ++) {
         student1.name[i] = student_buffer[1][i];
     }
@@ -822,7 +800,7 @@ ParseStudentStatus parse_student(char *line, Student *result) {
         return PARSE_STUDENT_INVALID_VALUE;
     }
     for (int i = 0; i < strlen(student_buffer[3]); i ++ ) {
-        student1.group[i] = strlen(student_buffer[3][i]);
+        student1.group[i] = student_buffer[3][i];
     }
 
     student1.group[strlen(student_buffer[3])] = '\0';
@@ -846,8 +824,8 @@ ParseStudentStatus parse_student(char *line, Student *result) {
     *result = student1;
 
     return PARSE_STUDENT_OK;
-    }
 }
+
 
 
 ParseUnsignedIntStatus parse_unsigned_int(const char *num, unsigned int *result) {
@@ -916,7 +894,7 @@ int surname_comparator(const void *x, const void *y) {
     
 }
 
-int groupname_comparator(const void *x, const void *y) {
+int group_comparator(const void *x, const void *y) {
     
     const Student *a = x;
     const Student *b = y;
@@ -934,7 +912,7 @@ int groupname_comparator(const void *x, const void *y) {
 }
 
 
-BinSearchStatus bin_search_id(const Student *students_arr, const int id_item, const size_t len_students_arr, int *result) {
+BinSearchStatus bin_search_id(const Student *students_arr, const unsigned int id_item, const size_t len_students_arr, int *result) {
         //id item в майне проверии через парсировку так что пофиг
         if (students_arr == NULL || result == NULL) {
             return  BIN_SEARCH_NULL;
@@ -949,7 +927,7 @@ BinSearchStatus bin_search_id(const Student *students_arr, const int id_item, co
 
         while (low <= high) {
             int mid = (low + high) / 2;
-            int guess = students_arr[mid].id;
+            unsigned int guess = students_arr[mid].id;
 
             if (guess == id_item) {
                 *result = mid;

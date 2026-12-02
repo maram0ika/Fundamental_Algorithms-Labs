@@ -1,0 +1,6 @@
+1001 Ivan Petrov M8O-101B-25 5 5 5 5 5
+1002 Anna Sidorova M8O-102B-25 4 5 4 5 4
+1003 Pavel Smirnov M8O-101B-25 3 3 4 3 3
+1004 Maria Volkova M8O-103B-25 5 4 5 4 5
+1005 Oleg Kuznetsov M8O-102B-25 2 3 2 3 2
+1006 Elena Orlova M8O-103B-25 4 4 4 4 4

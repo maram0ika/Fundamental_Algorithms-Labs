@@ -4,6 +4,7 @@
 #include <limits.h>
 #include <math.h>
 #include <float.h>
+#include <stdarg.h>
 
 typedef enum CheckFlagStatus {
     FLAG_NULL,
@@ -20,9 +21,18 @@ typedef enum ParseNumStatus  {
     PARSE_NUM_OKS
 } ParseNumStatus;
 
+typedef enum FlagQFuncStatus {
+    FLAG_Q_NULL,
+    FLAG_Q_ALL_COFFICIENTS_ZERO,
+    FLAG_Q_NO_ROOT,
+    FLAG_Q_ONE_ROOT,
+    FLAG_Q_TWO_ROOT
+} FlagQFuncStatus;
+
 CheckFlagStatus check_flag(const char *flag);
-ParseNumStatus parse_float(const char *str_num, double *double_num);
+ParseNumStatus parse_double(const char *str_num, double *double_num);
 ParseNumStatus parse_int(const char *str_num, int *int_num);
+FlagQFuncStatus flag_q_func(const double *coefficients, const double eps, double *x1, double *x2 );
 
 int main(int argc, char **argv) {
     
@@ -67,7 +77,89 @@ int main(int argc, char **argv) {
                     printf("Error - invalid values!\n");
                     return 1;
             }
+                        
+            if (eps_q <= 0.0) {
+                printf("Invalid values!\n");
+                return 1;
+            }
+
+            double permutations[6][3] = {
+                {num_q_1, num_q_2, num_q_3},
+                {num_q_1, num_q_3, num_q_2},
+                {num_q_2, num_q_1, num_q_3},
+                {num_q_2, num_q_3, num_q_1},
+                {num_q_3, num_q_1, num_q_2},
+                {num_q_3, num_q_2, num_q_1}
+            };
+
+            for (int i = 0; i < 6; i++) {
+
+                int duplicate = 0;
+
+                for (int j = 0; j < i; j++) {
+
+                    if (
+                        fabs(
+                            permutations[i][0] -
+                            permutations[j][0]
+                        ) < eps_q &&
+
+                        fabs(
+                            permutations[i][1] -
+                            permutations[j][1]
+                        ) < eps_q &&
+
+                        fabs(
+                            permutations[i][2] -
+                            permutations[j][2]
+                        ) < eps_q
+                    ) {
+                        duplicate = 1;
+                        break;
+                    }
+                }
+
+                if (duplicate) {
+                    continue;
+                }
+
+                double x1 = 0.0;
+                double x2 = 0.0;
+
+                FlagQFuncStatus status_q = flag_q_func(permutations[i], eps_q, &x1, &x2);
+
+                printf("\nEquation: %lfx^2 + %lfx + %lf = 0 -> ", permutations[i][0], permutations[i][1], permutations[i][2]
+                );
+
+                switch(status_q) {
+
+                    case FLAG_Q_NULL:
+                        printf("Error!\n");
+                        return 1;
+
+                    case FLAG_Q_ALL_COFFICIENTS_ZERO:
+                        printf("Infinite number of solutions\n");
+                        break;
+
+                    case FLAG_Q_NO_ROOT:
+                        printf("No solutions\n");
+                        break;
+
+                    case FLAG_Q_ONE_ROOT:
+                        printf("One root: x = %lf\n",x1);
+                        break;
+
+                    case FLAG_Q_TWO_ROOT:
+                        printf( "Two roots: x1 = %lf, x2 = %lf\n", x1, x2);
+                        break;
+                }
+            }
+
+            return 0;
         }
+
+
+
 
         case FLAG_OK_M: {
             if (argc != 4) {
@@ -129,9 +221,25 @@ int main(int argc, char **argv) {
                     return 1;
             }
 
-            if (fabs(sqrt(num_t_1) + sqrt(num_t_2)  - sqrt(num_t_3)) < sqrt(eps_t) || 
-                fabs(sqrt(num_t_1) + sqrt(num_t_3)  - sqrt(num_t_2)) < sqrt(eps_t) || 
-                fabs(sqrt(num_t_3) + sqrt(num_t_2)  - sqrt(num_t_1)) < sqrt(eps_t)) {
+            if (eps_t <= 0.0 ||
+                num_t_1 <= 0.0 ||
+                num_t_2 <= 0.0 ||
+                num_t_3 <= 0.0) {
+                printf("Invalid values!\n");
+                return 1;
+            }
+
+           if (fabs(num_t_1 * num_t_1 +
+                    num_t_2 * num_t_2 -
+                    num_t_3 * num_t_3) < eps_t ||
+
+                fabs(num_t_1 * num_t_1 +
+                    num_t_3 * num_t_3 -
+                    num_t_2 * num_t_2) < eps_t ||
+
+                fabs(num_t_2 * num_t_2 +
+                    num_t_3 * num_t_3 -
+                    num_t_1 * num_t_1) < eps_t) {
                     printf("Yes, the parameters can form a right-angled triangle\n");
                     return 0;
             }
@@ -143,6 +251,8 @@ int main(int argc, char **argv) {
     }
 
 }
+
+
 
 CheckFlagStatus check_flag(const char *flag) {
     if (flag == NULL) {
@@ -169,6 +279,7 @@ CheckFlagStatus check_flag(const char *flag) {
 
     return FLAG_INVALID_VALUE;
 
+
 }
 
 ParseNumStatus parse_double(const char *str_num, double *double_num) {
@@ -193,11 +304,6 @@ ParseNumStatus parse_double(const char *str_num, double *double_num) {
         return PARSE_NUM_INVALID_VALUE;
     }
 
-    //роверяет, является ли значение NaN (Not a Number), то есть специальным значением «не число».
-    if (isnan(long_double_num)) {
-        return PARSE_NUM_INVALID_VALUE;
-    }
-
     // FLT_MIN  дает минимально нормадизованное число
     if (long_double_num > DBL_MAX || long_double_num < - DBL_MAX) {
         return PARSE_NUM_OUT_OF_RANGE;
@@ -215,7 +321,7 @@ ParseNumStatus parse_int(const char *str_num, int *int_num) {
         return PARSE_NUM_NULL;
     }
 
-    if (strlen(int_num) > 11) {
+    if (strlen(str_num) > 11) {
         return PARSE_NUM_INVALID_VALUE;
     }
 
@@ -233,3 +339,52 @@ ParseNumStatus parse_int(const char *str_num, int *int_num) {
     *int_num = (int)long_num;
     return PARSE_NUM_OKS;
 }
+
+FlagQFuncStatus flag_q_func(const double *coefficients, const double eps, double *x1, double *x2 ){
+    if (coefficients == NULL || x1 == NULL || x2 == NULL) {
+        return FLAG_Q_NULL;
+    }
+
+    double a = coefficients[0];
+    double b = coefficients[1];
+    double c = coefficients[2];
+
+    if (fabs(a) < eps && 
+        fabs(b) < eps && 
+        fabs(c) < eps) {
+        return FLAG_Q_ALL_COFFICIENTS_ZERO;
+    }
+
+    if (fabs(a) < eps && 
+        fabs(b) < eps) {
+        return FLAG_Q_NO_ROOT;
+    }
+
+
+    if (fabs(a) < eps) {
+        *x1 = -c / b;
+        return FLAG_Q_ONE_ROOT;
+    }
+
+
+    double discriminant = b * b - 4.0 * a * c;
+
+
+    if (fabs(discriminant) < eps) {
+        *x1 = -b / (2.0 * a);
+        return FLAG_Q_ONE_ROOT;
+    }
+
+    if (discriminant < 0.0) {
+        return FLAG_Q_NO_ROOT;
+    }
+
+    double sqrt_discriminant = sqrt(discriminant);
+
+    *x1 = (-b + sqrt_discriminant) / (2.0 * a);
+
+    *x2 = (-b - sqrt_discriminant) / (2.0 * a);
+
+    return FLAG_Q_TWO_ROOT;
+}
+    

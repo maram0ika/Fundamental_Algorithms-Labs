@@ -31,13 +31,13 @@ int main(void) {
     long double x = 0.123456L;
     long double y = 0.125L;
     long double z = 0.2L;
-    int count = 3;
-    int base = 2;
+    int count = 1;
+    int base = 3;
 
     Result *result = NULL;
     size_t size;
 
-    NigthFoxStatus status = night_fox(base, count, &result, x, y, z);
+    NigthFoxStatus status = night_fox(base, count, &result, 1.0 / 3.0 );
 
     if (status != NIGNT_FOX_NUMBER_OK) {
         printf("Error\n");

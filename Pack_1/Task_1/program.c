@@ -20,7 +20,7 @@ typedef enum FuctorialFuncStatus {
     FUCTORIAL_FUNC_STATUS_OK,
     FUCTORIAL_FUNC_STATUS_NULL,
     FUCTORIAL_FUNC_STATUS_OUT_OF_RANGE,
-    FUCTORIAL_FUNC_STATUS_ERROR
+    FUCTORIAL_FUNC_STATUS_ERROR 
 } FuctorialFuncStatus;
 
 ParseIntStatus parse_int(const char *string_num, int *int_num);
@@ -61,14 +61,22 @@ int main(int argc, char *argv[]) {
 
     switch (argv[2][1]) {
         case 'h':
-            if (num > 100 || num < 1) {
-                printf("There are no such numbers.\n");
-                return 1; 
+
+            int abs_num = num;
+
+            if (num < 0) {
+                abs_num *= (-1);
             }
-            for (int i = num; i < 101; i ++) {
-                if (i % num == 0) {
+            int flag1 = 0;
+
+            for (int i = 2; i < 101; i ++) {
+                if (num % i == 0) {
                     printf("%d ", i);
+                    flag1 ++;
                 }
+            }
+            if (flag1 == 0) {
+                printf("No such nums!\n");
             }
             return 0;
         case 'p':

@@ -2,181 +2,242 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <stdint.h>
 
-typedef enum DecimalConversionStatus {
-    DECIMAL_CONVERSION_NULL,
-    DECIMAL_CONVERSION_INVALID_VALUE,
-    DECIMAL_CONVERSION_OVERFLOW,
-    DECIMAL_CONVERSION_OK
-} DecimalConversionStatus;
 
-typedef enum ReadLineStatus {
-    READ_LINE_OK,
-    READ_LINE_EOF,
-    READ_LINE_NULL,
-    READ_LINE_MEMORY_ERROR,
-    READ_LINE_FILE_ERROR
-} ReadLineStatus;
+typedef enum GetLexStatus {
+    GET_LEX_OK,
+    GET_LEX_NULL,
+    GET_LEX_EOF,
+    GET_LEX_MEMORY_ERROR,
+    GET_LEX_FILE_ERROR
+} GetLexStatus;
 
-ReadLineStatus read_line(FILE *file, char **line);
-DecimalConversionStatus decimal_conversion_func(
-    const int base,
-    const char *value,
-    long long *result
-);
+
+typedef enum LexArrStatus {
+    LEX_ARR_OK,
+    LEX_ARR_NULL,
+    LEX_ARR_MEMORY_ERROR,
+    LEX_ARR_FILE_ERROR,
+    LEX_ARR_OVERFLOW
+} LexArrStatus;
+
+LexArrStatus get_arr_lex(FILE *file, int *size, char ***arr);
+GetLexStatus get_lex(FILE *file, char **result);
+
 int main(int argc, char **argv) {
     if (argc != 3) {
         printf("Invalid count of arguments!\n");
         return 1;
     }
+
+    if (!strcmp(argv[1], argv[2])) {
+        printf("Error1\n");
+        return 1;
+    }
+
+    FILE *input_file = fopen(argv[1], "r");
+    if (input_file == NULL) {
+        printf("Error2\n");
+        return 1;
+    }
+
+    int size;
+    char **arr = NULL;
+
+    LexArrStatus status = get_arr_lex(input_file, &size, arr);
+
+    fclose(input_file);
+    if (status != LEX_ARR_OK) {
+        printf("Error3\n");
+        return 1;
+    }
+
+    FILE *output_file = fopen(argv[2], "w");
+    if (output_file == NULL) {
+        printf("Error4\n");
+        return 1;
+    }
+
+    for (int i = 0; i < size; i ++) {
+
+        char popka[35] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        int negative = 0;
+        int base = 2;
+
+        for (int j = 2; j < 36; j ++) {
+            if (strchr(arr[i], popka[j]) != NULL) {
+                
+            }
+        }
+
+    }
+
+
+
+
     return 0;
 }
 
-DecimalConversionStatus decimal_conversion_func(
-    const int base,
-    const char *value,
-    long long *result
-) {
-
-    if (value == NULL || result == NULL) {
-        return DECIMAL_CONVERSION_NULL;
+GetLexStatus get_lex(FILE *file, char **result) {
+    if (file == NULL || result == NULL) {
+        return GET_LEX_NULL;
     }
 
-    if (base < 2 || base > 36 || value[0] == '\0') {
-        return DECIMAL_CONVERSION_INVALID_VALUE;
-    }
+    *result = NULL;
 
+    int c;
 
-    int negative = 0;
-    size_t start = 0;
-
-    if (value[0] == '-') {
-        negative = 1;
-        start = 1;
-    }
-
-    if (value[start] == '\0') {
-        return DECIMAL_CONVERSION_INVALID_VALUE;
-    }
-
-
-    unsigned long long limit = negative
-        ? (unsigned long long)LLONG_MAX + 1ULL
-        : (unsigned long long)LLONG_MAX;
-
-    unsigned long long buffer_result = 0;
-
-
-    for (size_t i = start; value[i] != '\0'; i++) {
-
-        int digit = char_to_digit(value[i]);
-
-        if (digit < 0 || digit >= base) {
-            return DECIMAL_CONVERSION_INVALID_VALUE;
-        }
-
-
-        if (buffer_result > (limit - digit) / base) {
-            return DECIMAL_CONVERSION_OVERFLOW;
-        }
-
-
-        // черезАлгоритм Горнера
-
-        buffer_result = buffer_result * base + digit;
-    }
-
-
-    if (negative) {
-
-        if (buffer_result == (unsigned long long)LLONG_MAX + 1ULL) {
-            *result = LLONG_MIN;
-        } else {
-            *result = -(long long)buffer_result;
-        }
-
-    } else {
-
-        *result = (long long)buffer_result;
-    }
-
-    return DECIMAL_CONVERSION_OK;
-}
-
-ReadLineStatus read_line(FILE *file, char **line) {
-
-    if (file == NULL || line == NULL) {
-        return READ_LINE_NULL;
-    }
-
-    *line = NULL;
-    int c = fgetc(file);
-
-    while (c != EOF && isspace((unsigned char)c)) {
+    do {
         c = fgetc(file);
-    }
+    } while (c != EOF && isspace(c));
 
     if (c == EOF) {
-
         if (ferror(file)) {
-            return READ_LINE_FILE_ERROR;
+            return GET_LEX_FILE_ERROR;
         }
 
-        return READ_LINE_EOF;
+        return GET_LEX_EOF;
     }
 
-
-    size_t capacity = 16;
     size_t size = 0;
+    size_t capacity = 16;
 
-    char *buffer_line = malloc(capacity);
+    char *buffer = malloc(capacity);
 
-    if (buffer_line == NULL) {
-        return READ_LINE_MEMORY_ERROR;
+    if (buffer == NULL) {
+        return GET_LEX_MEMORY_ERROR;
     }
 
-    while (c != EOF && c != '\n' && c != ';') {
+    while (c != EOF && !isspace(c)) {
 
-        if (size + 1 >= capacity) {
+        if (size == capacity - 1) {
 
-            if (capacity > (size_t)-1 / 2) {
-                free(buffer_line);
-                return READ_LINE_MEMORY_ERROR;
+            if (capacity > SIZE_MAX / 2) {
+                free(buffer);
+                return GET_LEX_MEMORY_ERROR;
             }
 
-            size_t new_capacity = capacity * 2;
+            capacity *= 2;
 
-            char *temp = realloc(buffer_line, new_capacity);
+            char *tmp = realloc(buffer, capacity);
 
-            if (temp == NULL) {
-                free(buffer_line);
-                return READ_LINE_MEMORY_ERROR;
+            if (tmp == NULL) {
+                free(buffer);
+                return GET_LEX_MEMORY_ERROR;
             }
 
-            buffer_line = temp;
-            capacity = new_capacity;
+            buffer = tmp;
         }
 
-
-        buffer_line[size++] = (char)c;
+        buffer[size] = (char)c;
+        size++;
 
         c = fgetc(file);
     }
 
-
-    if (c == EOF && ferror(file)) {
-        free(buffer_line);
-        return READ_LINE_FILE_ERROR;
+    if (ferror(file)) {
+        free(buffer);
+        return GET_LEX_FILE_ERROR;
     }
 
-    while (size > 0 && isspace((unsigned char)buffer_line[size - 1])) {
-        size--;
+    buffer[size] = '\0';
+
+    *result = buffer;
+
+    return GET_LEX_OK;
+}
+//указатель на указатель на указатель на указатель на указатель на указатель на указтель 
+LexArrStatus get_arr_lex(FILE *file, int *size, char ***arr) {
+    if (file == NULL || size == NULL || arr == NULL) {
+        return LEX_ARR_NULL;
     }
 
+    *size = 0;
+    *arr = NULL;
 
-    buffer_line[size] = '\0';
+    int count = 0;
+    size_t capacity = 16;
 
-    *line = buffer_line;
+    char **buffer = malloc(capacity * sizeof(*buffer));
 
-    return READ_LINE_OK;
+    if (buffer == NULL) {
+        return LEX_ARR_MEMORY_ERROR;
+    }
+
+    LexArrStatus status = LEX_ARR_OK;
+
+    while (1) {
+        char *lex = NULL;
+
+        GetLexStatus lex_status = get_lex(file, &lex);
+
+        if (lex_status == GET_LEX_EOF) {
+            break;
+        }
+
+        if (lex_status != GET_LEX_OK) {
+            status = lex_status == GET_LEX_MEMORY_ERROR
+                ? LEX_ARR_MEMORY_ERROR
+                : LEX_ARR_FILE_ERROR;
+            break;
+        }
+
+        if ((size_t)count == capacity) {
+
+            capacity *= 2;
+
+            char **tmp = realloc(
+                buffer, capacity * sizeof(*buffer)
+            );
+
+            if (tmp == NULL) {
+                free(lex);
+                status = LEX_ARR_MEMORY_ERROR;
+                break;
+            }
+
+            buffer = tmp;
+        }
+
+        buffer[count] = lex;
+        count++;
+    }
+
+    if (status != LEX_ARR_OK) {
+        for (int i = 0; i < count; i++) {
+            free(buffer[i]);
+        }
+
+        free(buffer);
+        return status;
+    }
+
+    *arr = buffer;
+    *size = count;
+
+    return LEX_ARR_OK;
+}
+
+int print_base4(FILE *file, unsigned int num) {
+    if (file == NULL) {
+        return 1;
+    }
+
+    char buffer[sizeof(num) * CHAR_BIT];
+    int i = 0;
+
+    do {
+        buffer[i++] = '0' + (num & 3);
+        num >>= 2;
+    } while (num != 0);
+
+    while (i > 0) {
+        if (fputc(buffer[--i], file) == EOF) {
+            return 1;
+        }
+    }
+
+    return 0;
 }

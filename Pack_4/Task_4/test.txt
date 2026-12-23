@@ -1,0 +1,54 @@
+% Input values: 1010, F, Z
+
+read(A, 2);
+read(B, 16);
+read(M, 36);
+
+{
+    Binary operations
+    {
+        Nested comment
+    }
+}
+
+C := A + B;
+D := A & B;
+E := A -> B;
+F := A <- B;
+G := A ~ B;
+H := A <> B;
+I := A +> B;
+J := A ? B;
+K := A ! B;
+
+% Unary operation
+
+L := \A;
+
+% Output
+
+write(C, 2);
+write(D, 10);
+write(E, 16);
+write(F, 16);
+write(G, 16);
+write(H, 8);
+write(I, 10);
+write(J, 16);
+write(K, 16);
+write(L, 16);
+write(M, 36);
+write(M, 10);
+
+% Case insensitivity and multiple instructions
+
+n := a + b; WrItE(n, 16);
+
+% Multiline instruction
+
+O := A
+    { comment }
+    &
+    B;
+
+write(O, 2);

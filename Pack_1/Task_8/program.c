@@ -22,6 +22,13 @@ typedef enum LexArrStatus {
     LEX_ARR_OVERFLOW
 } LexArrStatus;
 
+typedef enum DecimalConversionStatus {
+    DECIMAL_CONVERSION_NULL,
+    DECIMAL_CONVERSION_INVALID_VALUE,
+    DECIMAL_CONVERSION_OVERFLOW,
+    DECIMAL_CONVERSION_OK
+} DecimalConversionStatus;
+
 LexArrStatus get_arr_lex(FILE *file, int *size, char ***arr);
 GetLexStatus get_lex(FILE *file, char **result);
 
@@ -63,13 +70,26 @@ int main(int argc, char **argv) {
 
         char popka[35] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-        int negative = 0;
         int base = 2;
+
 
         for (int j = 2; j < 36; j ++) {
             if (strchr(arr[i], popka[j]) != NULL) {
-                
+                base = j + 3;
             }
+
+
+        long long *result;
+        DecimalConversionStatus  status11 = to_decimal(arr[i], base, &result);
+
+        if (status11 != DECIMAL_CONVERSION_OK) {
+            printf("Error66\n");
+            return 1;
+        }
+
+        printf("%s %d %lld\n", arr[i], base, result);
+
+        
         }
 
     }
@@ -240,4 +260,66 @@ int print_base4(FILE *file, unsigned int num) {
     }
 
     return 0;
+}
+
+DecimalConversionStatus to_decimal( const char *str, int base, long long *result) {
+    if (str == NULL || result == NULL) {
+        return DECIMAL_CONVERSION_NULL;
+    }
+
+    if (base < 2 || base > 36) {
+        return DECIMAL_CONVERSION_INVALID_VALUE;
+    }
+
+    int i = 0;
+    int sign = 1;
+
+    if (str[i] == '-' || str[i] == '+') {
+        if (str[i] == '-') {
+            sign = -1;
+        }
+        i++;
+    }
+
+    if (str[i] == '\0') {
+        return DECIMAL_CONVERSION_INVALID_VALUE;
+    }
+
+    long long number = 0;
+
+    for (; str[i] != '\0'; i++) {
+        int digit;
+
+        if (str[i] >= '0' && str[i] <= '9') {
+            digit = str[i] - '0';
+        } else if (str[i] >= 'A' && str[i] <= 'Z') {
+            digit = str[i] - 'A' + 10;
+        } else if (str[i] >= 'a' && str[i] <= 'z') {
+            digit = str[i] - 'a' + 10;
+        } else {
+            return DECIMAL_CONVERSION_INVALID_VALUE;
+        }
+
+        if (digit >= base) {
+            return DECIMAL_CONVERSION_INVALID_VALUE;
+        }
+
+        if (sign == 1) {
+            if (number > (LLONG_MAX - digit) / base) {
+                return DECIMAL_CONVERSION_OVERFLOW;
+            }
+
+            number = number * base + digit;
+        } else {
+            if (number < (LLONG_MIN + digit) / base) {
+                return DECIMAL_CONVERSION_OVERFLOW;
+            }
+
+            number = number * base - digit;
+        }
+    }
+
+    *result = number;
+
+    return DECIMAL_CONVERSION_OK;
 }
